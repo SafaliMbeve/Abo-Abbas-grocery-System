@@ -11,8 +11,9 @@ const LatestBlog = async() => {
   const blogs = await getLatestBlogs();
   return (
     <div className="px-1">
-      <Title>Latest Blog</Title>
-      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <Title>From the shop</Title>
+      {blogs.length ? (
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {blogs.map((blog) => (<article key={blog._id} className="group overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
           {blog?.mainImage && (
             <Link href={`/blog/${blog?.slug?.current}`}>
@@ -51,6 +52,14 @@ const LatestBlog = async() => {
           </article>
         ))}
         </div>
+      ) : (
+        <div className="mt-5 rounded-2xl border border-black/6 bg-shop-light-bg px-5 py-8 text-center">
+          <p className="text-sm text-shop_light_text">No new posts just yet. Check back soon.</p>
+          <Link href="/blog" className="mt-2 inline-block text-sm font-semibold text-shop-dark-red underline underline-offset-2">
+            Browse all posts
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

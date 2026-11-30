@@ -22,13 +22,13 @@ export default async function BlogPage() {
       <Container>
         <header className="mb-8 sm:mb-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-shop-dark-red">
-            Stories and updates
+            From Abo Abbas
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Title>From the Abo Abbas blog</Title>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-shop_light_text sm:text-base">
-                Ideas, useful tips, and updates from your local shop in Lusaka.
+                Shop news, useful tips, and updates from Makeni, Lusaka.
               </p>
             </div>
             {blogs.length > 0 && (
@@ -45,10 +45,10 @@ export default async function BlogPage() {
               <Newspaper aria-hidden="true" className="size-6" />
             </div>
             <h2 className="mt-4 text-lg font-semibold text-dark">
-              New stories are on the way
+              Nothing to read just yet
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-shop_light_text">
-              There are no published articles yet. Please check back soon.
+              We haven’t published any posts yet. Check back another time.
             </p>
           </section>
         ) : (

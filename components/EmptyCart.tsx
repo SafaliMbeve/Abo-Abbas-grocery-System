@@ -40,21 +40,21 @@ export default function EmptyCart() {
         </div>
 
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-shop-dark-red">
-          Your basket is ready
+          Shopping basket
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-dark sm:text-3xl">
-          Your cart is waiting for something good.
+          Your cart is empty.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-shop_light_text sm:text-base">
-          You haven&apos;t added anything yet. Explore the shop and find your
-          everyday essentials.
+          Nothing in your cart yet. Have a look around the shop and add what
+          you need.
         </p>
 
         <Link
           href="/shop"
           className="group mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-shop-dark-red px-6 py-3 text-sm font-semibold text-white shadow-md shadow-shop-dark-red/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-shop-dark-red/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shop-dark-red focus-visible:ring-offset-2 sm:w-auto"
         >
-          Discover products
+          Browse the shop
           <ArrowRight
             aria-hidden="true"
             className="size-4 transition-transform group-hover:translate-x-0.5"

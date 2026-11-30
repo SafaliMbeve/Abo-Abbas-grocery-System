@@ -112,6 +112,17 @@ export const orderType = defineType ({
             },
         }),
         defineField({
+            name: "deliveryMethod",
+            title: "Delivery Location Method",
+            type: "string",
+            options: {
+                list: [
+                    {title: "Written address", value: "address"},
+                    {title: "Map pin", value: "map"},
+                ],
+            },
+        }),
+        defineField({
             name: "inventoryIssue",
             title: "Inventory Needs Review",
             type: "boolean",
@@ -193,6 +204,12 @@ export const orderType = defineType ({
                 defineField({name: "address", title: "Address", type: "string"}),
                 defineField({name: "name", title: "Name", type: "string"}),
                 defineField({name: "state", title: "Province", type: "string"}),
+                defineField({
+                    name: "location",
+                    title: "Delivery Location",
+                    type: "geopoint",
+                    description: "Optional map pin selected by the customer for this delivery.",
+                }),
             ]
         }),
         defineField({
@@ -210,6 +227,23 @@ export const orderType = defineType ({
                     {title: "Cancelled", value: "cancelled"},
                 ],
             },
+        }),
+        defineField({
+            name: "deliveryStatus",
+            title: "Delivery Stage",
+            type: "string",
+            options: {
+                list: [
+                    {title: "Awaiting Payment", value: "awaiting_payment"},
+                    {title: "Needs Review", value: "needs_review"},
+                    {title: "Order Confirmed", value: "confirmed"},
+                    {title: "Preparing", value: "preparing"},
+                    {title: "Dispatched", value: "dispatched"},
+                    {title: "Out for Delivery", value: "out_for_delivery"},
+                    {title: "Delivered", value: "delivered"},
+                ],
+            },
+            initialValue: "awaiting_payment",
         }),
         defineField({
             name: "orderDate",

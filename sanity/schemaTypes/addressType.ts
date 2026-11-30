@@ -63,6 +63,12 @@ export const addressType = defineType({
                 }),
             }),
         defineField({
+                name: "location",
+                title: "Delivery Location",
+                type: "geopoint",
+                description: "Optional map pin for this saved delivery address.",
+        }),
+        defineField({
         name:"default",
         title:"Default Address",
         type: "boolean",
@@ -92,4 +98,3 @@ export const addressType = defineType({
         },
     },
 });
-

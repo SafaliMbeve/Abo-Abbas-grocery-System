@@ -12,22 +12,22 @@ const helpTopics = [
   {
     title: "I cannot sign in",
     description:
-      "Use the sign-in option in the site header. If account verification or sign-in is not working, contact us with the email address on your account.",
+      "Choose Sign in at the top of the page. If you’re still having trouble, contact us from the email address on your account.",
   },
   {
     title: "My cart or checkout is not working",
     description:
-      "Confirm that you are signed in, your cart contains available items, and the delivery and mobile-money details are complete. Mobile-money checkout currently requires a whole-kwacha total.",
+      "Make sure you’re signed in and the items in your cart are still available. Check your delivery details too. Mobile-money orders need a whole-kwacha total.",
   },
   {
     title: "My payment is pending or failed",
     description:
-      "Check the payment status before retrying. If you already approved a payment, do not submit another one until the first attempt has been checked. Contact us with your order number and approximate payment time.",
+      "Check the payment status before trying again. If you’ve already approved a payment on your phone, please don’t submit another one yet. Contact us with your order number and roughly when you paid.",
   },
   {
     title: "I need help after placing an order",
     description:
-      "Contact the shop with your order number and a short description of what happened. For an item issue, include photos if available.",
+      "Send the shop your order number and a short note about what happened. If there’s a problem with an item, a photo may help.",
   },
 ];
 
@@ -35,7 +35,7 @@ export default function HelpPage() {
   return (
     <StoreInfoPage
       title="How can we help?"
-      intro="Find quick troubleshooting steps or get in touch with the Abo Abbas team."
+      intro="Try these quick fixes, or contact the shop and we’ll help you out."
     >
       <div className="space-y-4">
         {helpTopics.map(({ title, description }) => (

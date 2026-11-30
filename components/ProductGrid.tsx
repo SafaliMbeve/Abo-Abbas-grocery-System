@@ -3,35 +3,45 @@
 import { useEffect, useState } from "react";
 import HomeTabBar from "./HomeTabBar";
 import { productType } from "@/constants/data";
-import { client } from "@/sanity/lib/client";
 import {AnimatePresence, motion} from "motion/react";
 import { Loader2 } from "lucide-react";
 import NoProductAvailable from "./NoProductAvailable";
 import ProductCard from "./ProductCard";
 import { Product } from "@/sanity.types";
 
-const query = `*[_type == "product" && variant == $variant] | order(name desc) {..., "categories": categories[]->title}`;
-
 const ProductGrid = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
     const [selectedTab, setSelectedTab] = useState(productType[0]?.title || "");
 
     useEffect(() => {
+        const controller = new AbortController();
         const fetchData = async () =>{
             setLoading(true);
+            setError(false);
             try{
                 const selectedProductType = productType.find((item) => item.title === selectedTab);
-                const params = { variant: selectedProductType?.value ?? selectedTab.toLowerCase() } as Record<string, string>;
-                const response = await client.fetch<Product[]>(query, params);
-                setProducts(response);
+                const variant = selectedProductType?.value ?? selectedTab.toLowerCase();
+                const response = await fetch(`/api/products?variant=${encodeURIComponent(variant)}&sort=desc`, {
+                    signal: controller.signal,
+                });
+                if (!response.ok) {
+                    throw new Error("The product request failed.");
+                }
+                const data = await response.json() as Product[];
+                setProducts(data);
             } catch (error) {
-                console.error("Product Fetching Error:",error);
+                if (controller.signal.aborted) return;
+                console.error("Product Fetching Error:", error);
+                setProducts([]);
+                setError(true);
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }  
         };
-        fetchData();
+        void fetchData();
+        return () => controller.abort();
     }, [selectedTab]);
 
   return ( <div>
@@ -40,7 +50,7 @@ const ProductGrid = () => {
               min-h-80 gap-4 rounded-2xl border border-black/[0.05] bg-shop-light-bg w-full mt-8">
                 <div className="flex items-center gap-2 text-shop-dark-red">
                     <Loader2 className="size-5 animate-spin"/>
-                    <span>Product is loading...</span>
+                    <span>Loading products…</span>
                 </div>
               </div>)
                :products?.length ? (
@@ -52,7 +62,11 @@ const ProductGrid = () => {
                     </motion.div>
                 </AnimatePresence>
                ))}
-               </div>):(<NoProductAvailable selectedTab={selectedTab}/>)}
+               </div>): error ? (
+                <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
+                    We couldn&apos;t load the products. Please try again in a moment.
+                </div>
+               ) : (<NoProductAvailable selectedTab={selectedTab}/>)}
         </div>
   );
 };

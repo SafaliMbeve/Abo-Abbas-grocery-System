@@ -8,12 +8,19 @@
  */
 
 import { NextStudio } from 'next-sanity/studio'
+import { currentUser } from '@clerk/nextjs/server'
+import { notFound, redirect } from 'next/navigation'
+import { isStoreAdmin } from '../../../lib/auth'
 import config from '../../../sanity.config'
 
-export const dynamic = 'force-static'
+export const dynamic = 'force-dynamic'
 
 export { metadata, viewport } from 'next-sanity/studio'
 
-export default function StudioPage() {
+export default async function StudioPage() {
+  const user = await currentUser()
+  if (!user) redirect('/admin')
+  if (!isStoreAdmin(user)) notFound()
+
   return <NextStudio config={config} />
 }

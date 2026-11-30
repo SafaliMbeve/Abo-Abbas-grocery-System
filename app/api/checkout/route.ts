@@ -16,7 +16,9 @@ type DeliveryAddress = {
   city: string;
   state?: string;
   zip?: string;
+  location?: DeliveryLocation;
 };
+type DeliveryLocation = { lat: number; lng: number };
 type Network = "MTN" | "Airtel" | "Zamtel";
 type PaymentMethod = "flutterwave" | "stripe" | "demo";
 
@@ -40,6 +42,21 @@ function validDeliveryAddress(value: unknown): DeliveryAddress | null {
   return address.name && address.address && address.city ? address : null;
 }
 
+function validDeliveryLocation(value: unknown): DeliveryLocation | null {
+  if (!isRecord(value)) return null;
+  const { lat, lng } = value;
+  return typeof lat === "number" &&
+    Number.isFinite(lat) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    typeof lng === "number" &&
+    Number.isFinite(lng) &&
+    lng >= -180 &&
+    lng <= 180
+    ? { lat, lng }
+    : null;
+}
+
 export async function POST(request: Request) {
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress;
@@ -57,6 +74,25 @@ export async function POST(request: Request) {
   if (!isRecord(body) || !Array.isArray(body.items)) {
     return NextResponse.json({ error: "Your cart is empty or invalid." }, { status: 400 });
   }
+
+  const requestedLocation = body.location == null
+    ? undefined
+    : validDeliveryLocation(body.location);
+  if (body.location != null && !requestedLocation) {
+    return NextResponse.json(
+      { error: "Choose a valid point on the delivery map." },
+      { status: 400 },
+    );
+  }
+  // Keep older checkout clients on the written-address option.
+  const requestedDeliveryMethod = body.deliveryMethod ?? "address";
+  if (requestedDeliveryMethod !== "address" && requestedDeliveryMethod !== "map") {
+    return NextResponse.json(
+      { error: "Choose a valid delivery method." },
+      { status: 400 },
+    );
+  }
+  const deliveryMethod = requestedDeliveryMethod;
 
   const requestedLines: CartLine[] = [];
   for (const line of body.items) {
@@ -133,10 +169,29 @@ export async function POST(request: Request) {
   }
 
   let deliveryAddress: DeliveryAddress | null = null;
-  if (typeof body.addressId === "string" && body.addressId) {
+  if (deliveryMethod === "map") {
+    if (!requestedLocation) {
+      return NextResponse.json(
+        { error: "Choose a valid point on the delivery map." },
+        { status: 400 },
+      );
+    }
+    // Keep the address snapshot shape consistent; the coordinates are the actual drop-off location.
+    deliveryAddress = {
+      name:
+        user.fullName?.trim() ||
+        [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+        email.split("@")[0],
+      address: "Map pin delivery",
+      city: "",
+      state: "",
+      zip: "",
+      location: requestedLocation,
+    };
+  } else if (typeof body.addressId === "string" && body.addressId) {
     const savedAddress = await client.fetch<Address | null>(
       `*[_type == "address" && _id == $addressId && email == $email][0]{
-        _id, _type, _createdAt, _updatedAt, _rev, name, email, address, city, state, zip, default, createdAt
+        _id, _type, _createdAt, _updatedAt, _rev, name, email, address, city, state, zip, location, default, createdAt
       }`,
       { addressId: body.addressId, email },
     );
@@ -147,6 +202,7 @@ export async function POST(request: Request) {
         city: savedAddress.city,
         state: savedAddress.state ?? "",
         zip: savedAddress.zip ?? "",
+        location: validDeliveryLocation(savedAddress.location) ?? undefined,
       };
     }
   } else {
@@ -158,6 +214,10 @@ export async function POST(request: Request) {
       { error: "Choose one of your saved addresses or enter a valid delivery address." },
       { status: 400 },
     );
+  }
+
+  if (requestedLocation) {
+    deliveryAddress.location = requestedLocation;
   }
 
   const quantities = new Map<string, number>();
@@ -249,7 +309,23 @@ export async function POST(request: Request) {
       totalPrice: total.toFixed(2),
       currency: "ZMW",
       amountDiscount: discount,
-      address: deliveryAddress,
+      deliveryMethod,
+      address: {
+        name: deliveryAddress.name,
+        address: deliveryAddress.address,
+        city: deliveryAddress.city,
+        state: deliveryAddress.state,
+        zip: deliveryAddress.zip,
+        ...(deliveryAddress.location
+          ? {
+              location: {
+                _type: "geopoint",
+                lat: deliveryAddress.location.lat,
+                lng: deliveryAddress.location.lng,
+              },
+            }
+          : {}),
+      },
       ...(paymentMethod === "flutterwave"
         ? {
             deliveryPhone: phoneDigits,
@@ -257,19 +333,45 @@ export async function POST(request: Request) {
           }
         : {}),
       status: "pending",
+      deliveryStatus: "awaiting_payment",
       orderDate: new Date().toISOString(),
       inventoryIssue: false,
     });
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
+    const requestOrigin = new URL(request.url).origin;
+    const siteUrl =
+      process.env.NODE_ENV === "production"
+        ? process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin
+        : requestOrigin;
     if (paymentMethod === "demo") {
-      const result = await markOrderPaidAfterVerification({
-        paymentReference,
-        transactionId: `demo_${paymentReference}`,
-        amount: total,
-        currency: "ZMW",
-        paymentProvider: "demo",
-      });
+      let result: Awaited<ReturnType<typeof markOrderPaidAfterVerification>>;
+      try {
+        result = await markOrderPaidAfterVerification({
+          paymentReference,
+          transactionId: `demo_${paymentReference}`,
+          amount: total,
+          currency: "ZMW",
+          paymentProvider: "demo",
+        });
+      } catch (error) {
+        console.error("Demo payment could not be recorded:", error);
+        try {
+          await client
+            .patch(order._id)
+            .set({ paymentStatus: "failed", status: "cancelled" })
+            .commit();
+        } catch (updateError) {
+          console.error("Demo order could not be marked as cancelled:", updateError);
+        }
+        return NextResponse.json(
+          {
+            error:
+              "Your demo order was created, but the simulated payment could not be recorded. Please contact the store before trying again.",
+          },
+          { status: 500 },
+        );
+      }
+
       const completeUrl = new URL("/checkout/complete", siteUrl);
       completeUrl.searchParams.set("status", "paid");
       completeUrl.searchParams.set("method", "demo");

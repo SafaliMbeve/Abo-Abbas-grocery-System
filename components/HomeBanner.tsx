@@ -13,12 +13,14 @@ const HomeBanner = () => {
           Your local online grocery
         </p>
         <Title className="max-w-xl text-3xl leading-tight sm:text-4xl lg:text-5xl">
-         Welcome to Abo Abbas. Your neighborhood grocery, just a click away.
+          Your everyday groceries, from a local shop in Lusaka.
         </Title>
         <p className="max-w-lg text-base leading-7 text-shop_light_text sm:text-lg">
-          Fresh essentials delivered to your door. Enjoy free delivery on orders over K500.
+          Browse the shop, add what you need, and choose a delivery address or
+          map pin at checkout. We&apos;ll confirm delivery availability, fees, and
+          timing with you.
         </p>
-        <Link href={"/shop"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-shop-dark-red px-6 py-3 text-sm font-semibold text-white shadow-md shadow-shop-dark-red/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-shop-dark-red/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shop-dark-red focus-visible:ring-offset-2">Shop now</Link>
+        <Link href={"/shop"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-shop-dark-red px-6 py-3 text-sm font-semibold text-white shadow-md shadow-shop-dark-red/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-shop-dark-red/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shop-dark-red focus-visible:ring-offset-2">Browse the shop</Link>
     </div>
     <div className="relative hidden shrink-0 md:block">
             <Image src={ShoppingCart} alt="Shopping cart" priority className="h-72 w-72 object-contain drop-shadow-xl lg:h-96 lg:w-96"/>

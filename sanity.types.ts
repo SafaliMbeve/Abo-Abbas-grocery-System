@@ -15,11 +15,52 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Customer = {
+  _id: string;
+  _type: "customer";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  clerkUserId?: string;
+  name?: string;
+  email?: string;
+  emailVerified?: boolean;
+  createdAt?: string;
+  lastSignedInAt?: string;
+};
+
 export type ProductReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "product";
+};
+
+export type Review = {
+  _id: string;
+  _type: "review";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  product?: ProductReference;
+  customerName?: string;
+  clerkUserId?: string;
+  rating?: number;
+  comment?: string;
+  status?: "pending" | "approved" | "rejected";
+  isSample?: boolean;
+  submittedAt?: string;
+};
+
+export type NewsletterSubscriber = {
+  _id: string;
+  _type: "newsletterSubscriber";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  email?: string;
+  isActive?: boolean;
+  subscribedAt?: string;
 };
 
 export type Order = {
@@ -47,6 +88,7 @@ export type Order = {
   StripePaymentIntentID?: string;
   deliveryPhone?: string;
   deliveryNetwork?: "MTN" | "Airtel" | "Zamtel";
+  deliveryMethod?: "address" | "map";
   inventoryIssue?: boolean;
   product?: Array<{
     product?: ProductReference;
@@ -64,6 +106,7 @@ export type Order = {
     address?: string;
     name?: string;
     state?: string;
+    location?: Geopoint;
   };
   status?:
     | "pending"
@@ -73,6 +116,14 @@ export type Order = {
     | "out_for_delivery"
     | "delivered"
     | "cancelled";
+  deliveryStatus?:
+    | "awaiting_payment"
+    | "needs_review"
+    | "confirmed"
+    | "preparing"
+    | "dispatched"
+    | "out_for_delivery"
+    | "delivered";
   orderDate?: string;
 };
 
@@ -169,6 +220,7 @@ export type Address = {
   city?: string;
   state?: string;
   zip?: string;
+  location?: Geopoint;
   default?: boolean;
   createdAt?: string;
 };
@@ -425,7 +477,10 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Customer
   | ProductReference
+  | Review
+  | NewsletterSubscriber
   | Order
   | SanityImageAssetReference
   | CategoryReference
@@ -473,6 +528,11 @@ export type BRAND_BY_ID_QUERY_RESULT = {
   };
 } | null;
 
+// Source: sanity/queries/index.ts
+// Variable: STOREFRONT_REVISION_QUERY
+// Query: *[_type in ["product", "category", "brand", "blog", "blogCategory", "author"]] | order(_updatedAt desc)[0]._updatedAt
+export type STOREFRONT_REVISION_QUERY_RESULT = string | null;
+
 // Source: sanity/queries/query.ts
 // Variable: BRANDS_QUERY
 // Query: *[_type == 'brand'] | order(name asc)
@@ -496,7 +556,7 @@ export type BRANDS_QUERY_RESULT = Array<{
 
 // Source: sanity/queries/query.ts
 // Variable: LATEST_BLOG_QUERY
-// Query: *[_type == 'blog' && isLatest == true] | order(name asc){    ...,    blogcategories[]->{        title    }}
+// Query: *[_type == 'blog'] | order(isLatest desc, publishedAt desc)[0...4]{    ...,    blogcategories[]->{        title    }}
 export type LATEST_BLOG_QUERY_RESULT = Array<{
   _id: string;
   _type: "blog";
@@ -517,8 +577,87 @@ export type LATEST_BLOG_QUERY_RESULT = Array<{
     title: string | null;
   }> | null;
   publishedAt?: string;
-  isLatest: true;
+  isLatest?: boolean;
   body?: BlockContent;
+}>;
+
+// Source: sanity/queries/query.ts
+// Variable: ALL_BLOGS_QUERY
+// Query: *[_type == "blog"] | order(publishedAt desc) {    _id,    title,    slug,    publishedAt,    mainImage,    "authorName": author->name,    "categories": blogcategories[]->title}
+export type ALL_BLOGS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  publishedAt: string | null;
+  mainImage: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  authorName: string | null;
+  categories: Array<string | null> | null;
+}>;
+
+// Source: sanity/queries/query.ts
+// Variable: BLOG_BY_SLUG_QUERY
+// Query: *[_type == "blog" && slug.current == $slug][0] {    _id,    title,    slug,    publishedAt,    mainImage,    "authorName": author->name,    "categories": blogcategories[]->title,    body[] {        ...,        _type == "image" => {            ...,            "imageUrl": asset->url        }    }}
+export type BLOG_BY_SLUG_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  publishedAt: string | null;
+  mainImage: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  authorName: string | null;
+  categories: Array<string | null> | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "normal";
+        listItem?: "bullet";
+        markDefs?: Array<{
+          " href"?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+        imageUrl: string | null;
+      }
+  > | null;
+} | null;
+
+// Source: sanity/queries/query.ts
+// Variable: PRODUCT_REVIEWS_QUERY
+// Query: *[    _type == "review" &&    product._ref == $productId &&    status == "approved" &&    isSample != true] | order(submittedAt desc) {    _id,    customerName,    rating,    comment,    submittedAt}
+export type PRODUCT_REVIEWS_QUERY_RESULT = Array<{
+  _id: string;
+  customerName: string | null;
+  rating: number | null;
+  comment: string | null;
+  submittedAt: string | null;
 }>;
 
 // Source: sanity/queries/query.ts
@@ -662,8 +801,12 @@ import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     '*[_type == "brand" && _id == $id][0]': BRAND_BY_ID_QUERY_RESULT;
+    '*[_type in ["product", "category", "brand", "blog", "blogCategory", "author"]] | order(_updatedAt desc)[0]._updatedAt': STOREFRONT_REVISION_QUERY_RESULT;
     "*[_type == 'brand'] | order(name asc)": BRANDS_QUERY_RESULT;
-    "*[_type == 'blog' && isLatest == true] | order(name asc){\n    ...,\n    blogcategories[]->{\n        title\n    }\n}": LATEST_BLOG_QUERY_RESULT;
+    "*[_type == 'blog'] | order(isLatest desc, publishedAt desc)[0...4]{\n    ...,\n    blogcategories[]->{\n        title\n    }\n}": LATEST_BLOG_QUERY_RESULT;
+    '*[_type == "blog"] | order(publishedAt desc) {\n    _id,\n    title,\n    slug,\n    publishedAt,\n    mainImage,\n    "authorName": author->name,\n    "categories": blogcategories[]->title\n}': ALL_BLOGS_QUERY_RESULT;
+    '*[_type == "blog" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    publishedAt,\n    mainImage,\n    "authorName": author->name,\n    "categories": blogcategories[]->title,\n    body[] {\n        ...,\n        _type == "image" => {\n            ...,\n            "imageUrl": asset->url\n        }\n    }\n}': BLOG_BY_SLUG_QUERY_RESULT;
+    '*[\n    _type == "review" &&\n    product._ref == $productId &&\n    status == "approved" &&\n    isSample != true\n] | order(submittedAt desc) {\n    _id,\n    customerName,\n    rating,\n    comment,\n    submittedAt\n}': PRODUCT_REVIEWS_QUERY_RESULT;
     "*[_type == 'product' && status == 'hot' ] | order(name asc){...,\"categories\": categories[]->title}": DISCOUNTS_PRODUCTS_RESULT;
     '*[_type == "product" && slug.current == $slug] | order(name asc) [0]': PRODUCT_BY_SLUG_QUERY_RESULT;
     '*[_type == "brand" && slug.current == $slug][0]{\n    ...,\n    "products": *[_type == "product" && references(^._id)] | order(name asc) {\n        ...\n    }\n}': BRAND_QUERY_RESULT;

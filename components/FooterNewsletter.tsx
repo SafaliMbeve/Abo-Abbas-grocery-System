@@ -23,7 +23,7 @@ export default function FooterNewsletter() {
     if (!consent) {
       setFeedback({
         type: "error",
-        message: "Please agree to receive email updates before subscribing.",
+        message: "Please tick the box to sign up for email updates.",
       });
       return;
     }
@@ -71,7 +71,7 @@ export default function FooterNewsletter() {
           Newsletter
         </h2>
         <p className="mt-2 text-sm leading-6 text-shop_light_text">
-          Join our email list for shop news and offers.
+          Get shop news and offers by email.
         </p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -159,9 +159,9 @@ export default function FooterNewsletter() {
         )}
       </form>
       <p className="text-xs leading-5 text-shop_light_text">
-        Your address is saved to the shop&apos;s subscriber list. Email
-        campaigns are not sent automatically yet. You can request removal at
-        any time by contacting the shop.
+        We store your email so the shop can manage your subscription. Emails
+        aren&apos;t sent automatically yet. Contact the shop if you&apos;d like
+        your address removed.
       </p>
     </section>
   );

@@ -4,8 +4,7 @@ import React, { useEffect, useState } from "react";
 import Container from "./Container";
 import CategoryList from "./shop/CategoryList";
 import BrandList from "./shop/BrandList";
-import { useSearchParams } from "next/navigation";
-import { client } from "@/sanity/lib/client";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import NoProductAvailable from "./NoProductAvailable";
 import ProductCard from "./ProductCard";
@@ -17,31 +16,37 @@ interface Props {
 
 const Shop = ({ categories, brands }: Props) => {
     const searchParams = useSearchParams();
+    const router = useRouter();
     const brandParams = searchParams?.get("brand");
     const categoryParams = searchParams?.get("category");
+    const searchQuery = searchParams?.get("q")?.trim() ?? "";
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(categoryParams || null);
     const [selectedBrand, setSelectedBrand] = useState<string | null>(brandParams || null);
     useEffect(()=>{
       let cancelled = false;
       const fetchProducts = async () => {
-        await Promise.resolve();
-        if (cancelled) return;
         setLoading(true);
+        setError(false);
         try {
-          const query = `*[_type == "product" &&
-            (!defined($selectedCategory) || references(*[_type == "category" && slug.current == $selectedCategory]._id)) &&
-            (!defined($selectedBrand) || brand->slug.current == $selectedBrand)
-          ] | order(name asc) {
-            ...,
-            "categories": categories[]->title
-          }`;
-          const data = await client.fetch<Product[]>(query, {selectedCategory, selectedBrand}, {next: {revalidate: 0}});
+          const params = new URLSearchParams();
+          if (selectedCategory) params.set("category", selectedCategory);
+          if (selectedBrand) params.set("brand", selectedBrand);
+          if (searchQuery) params.set("q", searchQuery);
+          const response = await fetch(`/api/products?${params.toString()}`);
+          if (!response.ok) {
+            throw new Error("The product request failed.");
+          }
+          const data = await response.json() as Product[];
           if (!cancelled) setProducts(data);
         } catch (error) {
           console.error("Shop product fetching error:", error);
-          if (!cancelled) setProducts([]);
+          if (!cancelled) {
+            setProducts([]);
+            setError(true);
+          }
         } finally {
           if (!cancelled) setLoading(false);
         }
@@ -51,24 +56,34 @@ const Shop = ({ categories, brands }: Props) => {
       return () => {
         cancelled = true;
       };
-    }, [selectedCategory, selectedBrand]);
+    }, [selectedCategory, selectedBrand, searchQuery]);
 
   return (
     <div className="border-t">
         <Container className="mt-5">
             <div className="sticky top-0 z-10 mb-5">
                 <div className="flex items-center justify-between">
-                    <div className="text-lg tracking-wide uppercase font-semibold"
-                    >Shop for the products you need</div>
+                    <div>
+                      <h1 className="text-lg font-semibold uppercase tracking-wide">
+                        Browse the shop
+                      </h1>
+                      {searchQuery && (
+                        <p className="mt-1 text-sm normal-case text-shop_light_text">
+                          Results for “{searchQuery}”
+                        </p>
+                      )}
+                    </div>
 
                     {(selectedCategory !== null ||
-                      selectedBrand !== null) && (
-                      <button onClick={() => {
+                      selectedBrand !== null ||
+                      searchQuery !== "") && (
+                      <button type="button" onClick={() => {
                         setSelectedCategory(null);
                         setSelectedBrand(null);
+                        router.push("/shop");
                       }} className="text-shop-dark-red underline text-sm
                      mt-2 font-medium hover:text-shop-orange hoverEffect">
-                        Reset Filters
+                        Clear filters
                       </button>
                     )}
                 </div>
@@ -92,9 +107,13 @@ const Shop = ({ categories, brands }: Props) => {
                     {loading ? (<div className="p-20 flex flex-col gap-2 items-center
                     justify-center bg-white"><Loader2 className="w-10 h-10 text-shop-dark-red
                     animate-spin"/><p className="font-semibold tracking-wide text-base">
-                      Product is loading...</p>
+                      Loading products…</p>
                       </div> ) :
-                        products?.length > 0 ? 
+                        error ? (
+                        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-center text-red-800">
+                          We couldn&apos;t load the products. Please try again in a moment.
+                        </div>
+                        ) : products?.length > 0 ?
                         (<div className="grid grid-cols-2
                           md:grid-cols-3 lg:grid-cols-4 gap-2.5">{products?.map((product)=>(<ProductCard key={product?._id} 
                         product={product}/>))}

@@ -12,7 +12,7 @@ export default function AboutPage() {
   return (
     <StoreInfoPage
       title="About Us"
-      intro="Abo Abbas is a local shop based in Makeni, Lusaka, Zambia, bringing everyday shopping together in one place."
+      intro="We’re a local shop in Makeni, Lusaka, with groceries and everyday essentials available to browse online."
     >
       <InfoSection title="What we offer">
         <p>
@@ -22,18 +22,18 @@ export default function AboutPage() {
           shop.
         </p>
         <p>
-          We want it to be straightforward to find what you need, review your
-          basket, and place an order online.
+          Browse what’s available, check your basket, and place an order online
+          when you’re ready.
         </p>
       </InfoSection>
       <InfoSection title="Shopping with us">
         <p>
-          Add products to your cart, check your order, and provide delivery and
-          payment details at checkout. Online mobile-money payments are handled
-          securely through Flutterwave, and card payments are processed by Stripe.
+          Add products to your cart and choose either a delivery address or a
+          map pin at checkout. Mobile-money payments go through Flutterwave;
+          card payments go through Stripe.
         </p>
         <p>
-          Need help with a product or order? Visit our{" "}
+          Have a question about a product or order? Visit our{" "}
           <InfoLink href="/contact">Contact Us</InfoLink> or{" "}
           <InfoLink href="/help">Help</InfoLink> page.
         </p>

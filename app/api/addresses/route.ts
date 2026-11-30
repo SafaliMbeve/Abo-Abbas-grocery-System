@@ -18,7 +18,7 @@ export async function GET() {
 
   try {
     const addresses = await client.fetch<Address[]>(
-      '*[_type == "address" && email == $email] | order(default desc, createdAt desc) { _id, _type, _createdAt, _updatedAt, _rev, name, email, address, city, state, zip, default, createdAt }',
+      '*[_type == "address" && email == $email] | order(default desc, createdAt desc) { _id, _type, _createdAt, _updatedAt, _rev, name, email, address, city, state, zip, location, default, createdAt }',
       { email },
     );
 

@@ -14,9 +14,9 @@ const WishlistPage = () => {
   const resetFavorite = useStore((state) => state.resetFavorite);
 
   const handleClearWishlist = () => {
-    if (window.confirm("Are you sure you want to clear your wishlist?")) {
+    if (window.confirm("Remove all saved products from your wishlist?")) {
       resetFavorite();
-      toast.success("Wishlist cleared.");
+      toast.success("Your wishlist is empty.");
     }
   };
 
@@ -64,13 +64,13 @@ const WishlistPage = () => {
               Your wishlist is empty
             </h2>
             <p className="mt-2 max-w-md text-sm text-shop_light_text">
-              Tap the heart on a product to save it here for later.
+              See something you like? Tap its heart to save it here.
             </p>
             <Link
               href="/shop"
               className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-shop-dark-red px-5 text-sm font-semibold text-white transition-colors hover:bg-shop-dark-red/90"
             >
-              Explore products
+              Browse the shop
             </Link>
           </section>
         )}

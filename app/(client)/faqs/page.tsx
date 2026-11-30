@@ -10,37 +10,42 @@ const questions = [
   {
     question: "How do I place an order?",
     answer:
-      "Browse the shop, add products to your cart, continue to checkout, then choose a delivery address and payment method. Review your order before continuing to the payment provider.",
+      "Browse the shop and add what you need to your cart. At checkout, choose a saved or new address, or pin your location on the map, then select how you’d like to pay.",
+  },
+  {
+    question: "Where do you deliver, and how much does delivery cost?",
+    answer:
+      "The shop confirms whether delivery is available for your area, along with any fee and the timing. These details aren’t included in the website’s product total, so please check with the shop before paying.",
   },
   {
     question: "Which payment methods are supported online?",
     answer:
-      "Checkout supports MTN, Airtel, and Zamtel mobile money through Flutterwave, as well as credit and debit cards through Stripe. Availability depends on the provider and your payment account.",
+      "You can use MTN, Airtel, or Zamtel mobile money through Flutterwave, or pay by card through Stripe. What’s available can depend on your provider and account.",
   },
   {
     question: "Why does checkout require a whole-kwacha total?",
     answer:
-      "The current Zambian mobile-money integration accepts whole ZMW amounts. If your cart total includes ngwee, adjust product quantities or items until the displayed total is a whole number of kwacha.",
+      "Mobile-money checkout currently accepts whole kwacha only. If your total includes ngwee, adjust the items or quantities in your cart until it’s a whole number.",
   },
   {
     question: "When is my order confirmed?",
     answer:
-      "The store confirms an order as paid only after Flutterwave or Stripe verifies the payment. If you completed a payment but the order page does not confirm it, wait briefly and contact the store with your order number. Do not immediately pay a second time.",
+      "Your order is marked paid after Flutterwave or Stripe confirms the payment. If you’ve paid but don’t see confirmation, wait a moment and contact the shop with your order number. Please don’t pay again until the first payment has been checked.",
   },
   {
     question: "Can I change or cancel an order?",
     answer:
-      "Contact the store as soon as possible with your order number. Changes or cancellations depend on the order's progress and whether payment or preparation has already started.",
+      "Get in touch with the shop as soon as you can and include your order number. Whether a change or cancellation is possible depends on how far along the order is.",
   },
   {
     question: "What if a product is unavailable or there is a problem with delivery?",
     answer:
-      "The shop checks stock when you submit checkout. If there is an availability issue, or you have a delivery concern, contact the store so the order can be reviewed.",
+      "Stock is checked when you place your order. If something is unavailable or you have a delivery concern, contact the shop and the team will look into it.",
   },
   {
     question: "How do I report an incorrect or damaged item?",
     answer:
-      "Contact the store promptly after delivery, provide your order number, describe the issue, and include clear photos where helpful. The store will review the issue and respond.",
+      "Please contact the shop soon after delivery with your order number and a short description of the problem. Photos can help the team understand what happened.",
   },
 ];
 
@@ -48,7 +53,7 @@ export default function FAQsPage() {
   return (
     <StoreInfoPage
       title="Frequently Asked Questions"
-      intro="Quick answers to common questions about browsing, ordering, payment, and getting support."
+      intro="Questions about ordering, delivery, or payment? Start here, or get in touch with the shop."
     >
       <div className="divide-y divide-black/[0.06]">
         {questions.map(({ question, answer }) => (

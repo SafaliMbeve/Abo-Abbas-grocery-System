@@ -16,7 +16,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:py-12">
             <div className="space-y-4">
                 <Logo/>
-                <Subtext>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ipsam ratione voluptatum, nisi quae doloremque cupiditate enim atque commodi libero, ex dolore eveniet, nobis impedit sed modi maxime excepturi consequuntur rerum.</Subtext>
+                <Subtext>Shop fresh produce, groceries, and everyday essentials at Abo Abbas.</Subtext>
                 <SocialMedia className="text-dark/60"
                 tooltipClassName="bg-dark text-white"/>
             </div>

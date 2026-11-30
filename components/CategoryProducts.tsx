@@ -4,7 +4,6 @@ import { Category, Product } from "@/sanity.types";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Button } from "./ui/button";
-import { client } from "@/sanity/lib/client";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader } from "lucide-react";
 import NoProductAvailable from "./NoProductAvailable";
@@ -18,23 +17,29 @@ interface Props {
 const CategoryProducts = ({ categories, slug }: Props) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
 
     const fetchProducts = async () => {
-      await Promise.resolve();
-      if (cancelled) return;
       setLoading(true);
+      setError(false);
 
       try {
-        const query = `*[_type == "product" && references(*[_type == "category" && slug.current == $categorySlug]._id)] | order(name asc){ ..., "categories": categories[]->title}`;
-        const data = await client.fetch<Product[]>(query, { categorySlug: slug });
+        const response = await fetch(`/api/products?category=${encodeURIComponent(slug)}`);
+        if (!response.ok) {
+          throw new Error("The product request failed.");
+        }
+        const data = await response.json() as Product[];
         if (!cancelled) setProducts(data);
       } catch (error) {
         console.error("Error fetching products:", error);
-        if (!cancelled) setProducts([]);
+        if (!cancelled) {
+          setProducts([]);
+          setError(true);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -66,8 +71,12 @@ const CategoryProducts = ({ categories, slug }: Props) => {
           <div className="flex min-h-80 w-full flex-col items-center justify-center gap-4 rounded-lg bg-gray-100 py-10 text-center">
             <div className="flex items-center gap-2 text-shop-dark-red">
               <Loader className="size-5 animate-spin" />
-              <span>Product is loading...</span>
+              <span>Loading products…</span>
             </div>
+          </div>
+        ) : error ? (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-center text-red-800">
+            We couldn&apos;t load the products. Please try again in a moment.
           </div>
         ) : products.length > 0 ? (
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">

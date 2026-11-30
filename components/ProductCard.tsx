@@ -1,6 +1,6 @@
 import { Product } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
-import { Flame } from "lucide-react";
+import { Flame, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -24,8 +24,12 @@ const ProductCard = ({ product }: { product: ProductCardData}) => {
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-sm shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-shop-dark-red/20 hover:shadow-xl hover:shadow-black/6">
         <div className="relative overflow-hidden bg-shop-light-bg">
-            <Link href={`/product/${product?.slug?.current ?? ""}`} aria-label={product?.name}>
-              {product?.images?.[0]?.asset && (
+            <Link
+              href={`/product/${product?.slug?.current ?? ""}`}
+              aria-label={product?.name}
+              className="flex h-56 w-full items-center justify-center"
+            >
+              {product?.images?.[0]?.asset ? (
                 <Image
                   src={urlFor(product?.images[0]).url()}
                   alt={product?.name ?? "Product image"}
@@ -36,6 +40,11 @@ const ProductCard = ({ product }: { product: ProductCardData}) => {
                    transition-transform duration-500
                     ${product?.stock !== 0 ? "group-hover:scale-105" : "opacity-50"}`}
                 />
+              ) : (
+                <span className="flex flex-col items-center gap-2 text-shop_light_text" aria-hidden="true">
+                  <ImageIcon className="size-9 opacity-60" />
+                  <span className="text-xs">Product photo coming soon</span>
+                </span>
               )}
             </Link>
 
@@ -72,12 +81,12 @@ const ProductCard = ({ product }: { product: ProductCardData}) => {
               href={`/product/${product?.slug?.current ?? ""}#product-reviews-title`}
               className="text-shop_light_text text-[11px] tracking-wide underline-offset-2 hover:underline"
             >
-              View customer reviews
+              Read reviews
             </Link>
           </div>
         </div>
         <div className="flex items-center gap-2.5 px-4 text-xs">
-          <p className="font-medium text-shop_light_text">In stock</p>
+          <p className="font-medium text-shop_light_text">Stock</p>
           <p className={`${product?.stock === 0 ? "text-shop-orange" : "font-semibold text-shop-light-red"}`}>{(product?.stock as number) > 0 ? product?.stock : "unavailable"}</p>
         </div>
 

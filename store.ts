@@ -24,6 +24,8 @@ interface StoreState {
     addToFavorite: (product: Product) => Promise<void>;
     removeFromFavorite: (productId: string) => void;
     resetFavorite: () => void;   
+    hasHydrated: boolean;
+    setHasHydrated: (hasHydrated: boolean) => void;
 }
 
 const useStore=create<StoreState>()(
@@ -31,6 +33,8 @@ const useStore=create<StoreState>()(
         (set, get) => ({
      items: [],
      favoriteProduct: [],
+     hasHydrated: false,
+     setHasHydrated: (hasHydrated) => set({ hasHydrated }),
      addItem: (product) =>
         set((state) => {
             const existingItem = state.items.find(
@@ -80,6 +84,8 @@ const useStore=create<StoreState>()(
       resetFavorite: () => set({ favoriteProduct: [] }),
 }), {
     name: "cart-store",
+    skipHydration: true,
+    partialize: (state) => ({ ...state, hasHydrated: false }),
 })
 );
 

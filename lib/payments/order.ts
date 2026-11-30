@@ -95,6 +95,7 @@ export async function markOrderPaidAfterVerification({
       patch.ifRevisionId(order._rev).set({
         status: inventoryIssue ? "processing" : "paid",
         paymentStatus: "paid",
+        deliveryStatus: inventoryIssue ? "needs_review" : "confirmed",
         paymentTransactionId: transactionId,
         paidAt: new Date().toISOString(),
         inventoryIssue,

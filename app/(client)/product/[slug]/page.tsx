@@ -4,6 +4,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ImageView from "@/components/ImageView";
 import PriceView from "@/components/PriceView";
 import ProductCharacteristics from "@/components/ProductCharacteristics";
+import ProductReviews from "@/components/ProductReviews";
 import { getApprovedProductReviews, getProductBySlug } from "@/sanity/queries";
 import { CornerDownLeft, StarIcon } from "lucide-react";
 import React from "react";
@@ -12,7 +13,7 @@ import {FaRegQuestionCircle} from "react-icons/fa";
 import {FiShare} from "react-icons/fi";
 import {TbTruck, TbTruckDelivery} from "react-icons/tb"
 import { notFound } from "next/navigation";
-import dayjs from "dayjs";
+import Link from "next/link";
 
 
 const SingleProductPage = async ({params}:{params:Promise<{slug:string}>}) => {
@@ -25,7 +26,8 @@ const SingleProductPage = async ({params}:{params:Promise<{slug:string}>}) => {
       : 0;
     
 
-  return ( 
+  return (
+  <>
   <Container className="flex flex-col md:flex-row gap-10 py-10">
         {product?.images && (
             <ImageView key={product._id} images={product.images} isStock={product.stock}/>
@@ -74,17 +76,17 @@ const SingleProductPage = async ({params}:{params:Promise<{slug:string}>}) => {
             <div className="flex items-center gap-2 text-sm text-black
             hover:text-red-600 hoverEffect">
                 <RxBorderSplit className="text-lg"/>
-                <p>Compare Colour</p>
+                <p>Compare colours</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-black
             hover:text-red-600 hoverEffect">
                 <FaRegQuestionCircle className="text-lg"/>
-                <p>Ask Question</p>
+                <p>Ask a question</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-black
             hover:text-red-600 hoverEffect">
                 <TbTruckDelivery className="text-lg"/>
-                <p>Delivery and Return</p>
+                <p>Delivery and returns</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-black
             hover:text-red-600 hoverEffect">
@@ -100,56 +102,31 @@ const SingleProductPage = async ({params}:{params:Promise<{slug:string}>}) => {
                 Delivery
             </p>
             <p className="text-sm text-gray-500 underline underline-offset-2">
-                Enter your Postal Code for delivery availability.
+                Ask the shop about delivery to your area, including fees and timing.
             </p>
         </div>
         </div>
         <div className="border border-light/25 p-3 flex items-center gap-2.5">
         <CornerDownLeft size={30} className="text-shop-orange hoverEffect"/>
         <div>
-            <p className="text-base font-semibold text-black">
-                Return Order
-            </p>
+            <p className="text-base font-semibold text-black">Order support</p>
             <p className="text-sm text-gray-500">
-                Free Delivery for orders above K500.{""}
-                <span className="underline underline-offset-2">Details</span>
+                <Link
+                  href="/contact"
+                  className="underline underline-offset-2 hover:text-shop-dark-red"
+                >
+                  Contact us about returns or item issues.
+                </Link>
             </p>
         </div>
         </div>
        </div>
-        <section aria-labelledby="product-reviews-title" className="border-t border-gray-200 pt-5">
-          <h3 id="product-reviews-title" className="text-lg font-semibold text-dark">
-            Customer reviews
-          </h3>
-          {reviews.length === 0 ? (
-            <p className="mt-2 text-sm leading-6 text-gray-600">
-              There are no approved customer reviews for this product yet.
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-4">
-              {reviews.map((review) => (
-                <li key={review._id} className="rounded-xl border border-gray-200 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium text-dark">{review.customerName}</p>
-                    {review.submittedAt && (
-                      <time dateTime={review.submittedAt} className="text-xs text-gray-500">
-                        {dayjs(review.submittedAt).format("MMMM D, YYYY")}
-                      </time>
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm font-medium text-shop-orange">
-                    {review.rating} out of 5 stars
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">
-                    {review.comment}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
     </div>
   </Container>
+  <Container>
+    <ProductReviews productId={product._id} reviews={reviews} />
+  </Container>
+  </>
   );
 }
 

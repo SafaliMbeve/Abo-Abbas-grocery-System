@@ -2,7 +2,7 @@ import { defineQuery } from "next-sanity";
 
 const BRANDS_QUERY = defineQuery(`*[_type == 'brand'] | order(name asc)`);
 
-const LATEST_BLOG_QUERY = defineQuery(`*[_type == 'blog' && isLatest == true] | order(name asc){
+const LATEST_BLOG_QUERY = defineQuery(`*[_type == 'blog'] | order(isLatest desc, publishedAt desc)[0...4]{
     ...,
     blogcategories[]->{
         title

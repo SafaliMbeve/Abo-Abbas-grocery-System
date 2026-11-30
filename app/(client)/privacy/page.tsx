@@ -11,24 +11,23 @@ export default function PrivacyPage() {
   return (
     <StoreInfoPage
       title="Privacy Policy"
-      intro="This page describes the information used to operate the Abo Abbas online shop, manage accounts, and process orders."
+      intro="Here’s what information the shop uses to run the website, manage accounts, and handle orders."
     >
       <div className="mb-6 rounded-xl border border-shop-orange/20 bg-shop-orange/5 p-4 text-sm leading-6 text-shop_light_text">
-        This is a plain-language privacy policy draft, not legal advice. The
-        store owner should confirm the final policy, retention periods, and
-        applicable legal requirements before publishing it as final.
+        This is a draft, not legal advice. Before publishing a final policy, the
+        store owner should confirm the legal requirements and how long
+        information will be kept.
       </div>
       <InfoSection title="Information used">
         <p>
-          When you browse, sign in, or place an order, the shop may use account
+          When you browse, sign in, or place an order, we may use account
           details such as your name and email address; saved or submitted
           delivery addresses; phone number and selected mobile-money network;
           cart and order contents; and payment references and order status.
         </p>
         <p>
-          The site also uses essential browser storage to remember your cart and
-          may process technical request information needed to deliver and
-          protect the service.
+          The site also saves your cart in your browser and uses technical
+          information needed to run and protect the service.
         </p>
       </InfoSection>
       <InfoSection title="Why the information is used">
@@ -68,12 +67,10 @@ export default function PrivacyPage() {
           support. Information is not intentionally published as public content.
         </p>
         <p>
-          Reasonable technical and organizational measures should be used to
-          protect account and order information. No internet service can
-          guarantee absolute security. Information is kept for as long as needed
-          to operate the service, support orders, and meet applicable
-          obligations; the store should define and document specific retention
-          periods.
+          The shop should take reasonable steps to protect account and order
+          information, though no website can promise perfect security. The shop
+          should also decide how long it needs to keep records and document
+          those periods.
         </p>
       </InfoSection>
       <InfoSection title="Your questions and requests">

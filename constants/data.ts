@@ -15,17 +15,15 @@ export const quickLinksData =[
 ];
 
 export const categoriesData =[
-    {title:"Skin Care", href:"/skincare"},
-    {title:"Toiletries", href:"/toiletries"},
-    {title:"Fresh Produce", href:"/fresh-produce"},
-    {title:"Bakery", href:"/bakery"},
-    {title:"Frozen Food", href:"/privacy"},
-    {title:"Snacks", href:"snacks"},
+    {title:"Skin Care", href:"skin-care"},
+    {title:"Fresh Produce", href:"fresh-produce"},
+    {title:"Meat", href:"meat"},
+    {title:"Other", href:"other"},
 ];
 
 export const productType = [
     {title: "Skin Care", value: "skincare"},
     {title: "Fresh Produce", value: "freshproduce"},
     {title: "Bakery", value: "bakery"},
-    {title: "Others", value: "others"},
+    {title: "Others", value: "other"},
 ];

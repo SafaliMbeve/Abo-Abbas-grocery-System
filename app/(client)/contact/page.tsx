@@ -3,7 +3,7 @@ import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { InfoSection, StoreInfoPage } from "@/components/StoreInfoPage";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Abo Abbas",
+  title: "Contact the shop | Abo Abbas",
   description: "Contact the Abo Abbas team in Makeni, Lusaka, Zambia.",
 };
 
@@ -25,8 +25,8 @@ const contactMethods = [
 export default function ContactPage() {
   return (
     <StoreInfoPage
-      title="Contact Us"
-      intro="Questions about a product, delivery, or an order? Get in touch and include your order number if you already placed an order."
+      title="Contact the shop"
+      intro="Need help with a product, delivery, or an order? Give us a call or send an email. If you’ve ordered, include your order number."
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {contactMethods.map(({ label, value, href, icon: Icon }) => (

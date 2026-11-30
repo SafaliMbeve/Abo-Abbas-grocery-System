@@ -30,12 +30,10 @@ const FavoriteButton = ({showProduct = false, product}: {
 
   return ( 
        <>
-        {!showProduct ? (<Link href={"/wishlist"} className="group relative">
-          <Heart className="w-5 h-5 hover:text-shop-light-red hoverEffect"/>
-          <span className="absolute top-1 right-1 bg-shop-orange
-           text-white h-3.5 w-3.5 rounded-full 
-           text-xs font-semibold flex items-center
-            justify-center"> {favoriteProduct?.length ? favoriteProduct?.length : 0}
+        {!showProduct ? (<Link href={"/wishlist"} aria-label={`Wishlist, ${favoriteProduct.length} ${favoriteProduct.length === 1 ? "item" : "items"}`} className="group relative inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-shop-light-bg">
+          <Heart aria-hidden="true" className="size-5 text-light transition-colors group-hover:text-shop-light-red"/>
+          <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-shop-orange text-[10px] font-semibold text-white">
+            {favoriteProduct.length}
           </span>
         </Link>) : (
           <button onClick={toggleFavorite} aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={isFavorite} className="group relative hover:text-shop-orange hoverEffect border

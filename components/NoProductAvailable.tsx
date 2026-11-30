@@ -2,7 +2,7 @@
 
 import{cn} from "@/lib/utils"
 import{ motion} from "framer-motion"
-import { Loader2 } from "lucide-react"
+import { ShoppingBasket } from "lucide-react"
 
 const NoProductAvailable = ({
     selectedTab,
@@ -22,7 +22,7 @@ const NoProductAvailable = ({
             transition={{ duration: 0.5 }}
             >
                 <h2 className="text-2xl font-bold tracking-tight text-dark">
-                    No Product Available
+                    No products here just yet
                 </h2>
             </motion.div>
 
@@ -32,30 +32,15 @@ const NoProductAvailable = ({
             transition={{delay:0.2, duration:0.5}}
             className="text-shop_light_text"
             >
-                We&apos;re sorry, but there are not products matching on {""}
-                <span className="text-base font-semibold text-dark">
-                    {selectedTab}
-                </span>{""} 
-                      criteria at the moment
+                {selectedTab
+                    ? <>We don&apos;t have any products in <span className="font-semibold text-dark">{selectedTab}</span> right now.</>
+                    : "There aren’t any products to show right now."}
             </motion.p>
 
-            <motion.div
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ repeat: Infinity, duration: 1.5}}
-            className="flex items-center gap-2 text-shop-dark-red"
-            >
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>We&apos;re restocking shortly</span>
-            </motion.div>
-
-            <motion.p
-            initial={{opacity: 0 }}
-            animate={{opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.5}}
-            className="text-sm text-shop_light_text"
-            >
-                Please check back later or explore our other product categories
-            </motion.p>
+            <div className="flex items-center gap-2 text-shop-dark-red">
+                <ShoppingBasket className="size-5" aria-hidden="true" />
+                <span>Try another category or check back later.</span>
+            </div>
         </div>
     );
 };

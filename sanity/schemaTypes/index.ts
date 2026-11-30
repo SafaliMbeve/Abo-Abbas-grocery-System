@@ -10,6 +10,7 @@ import {blogCategoryType} from "./blogCategoryType";
 import {authorType} from "./authorType";
 import {newsletterSubscriberType} from "./newsletterSubscriberType";
 import {reviewType} from "./reviewType";
+import {customerType} from "./customerType";
 
 
 
@@ -25,6 +26,7 @@ export const schema:{types:SchemaTypeDefinition[]}={
     productType,
     orderType,
     newsletterSubscriberType,
-    reviewType
+    reviewType,
+    customerType
   ],
 };

@@ -9,22 +9,22 @@ interface ContactItemData{
 
 const data: ContactItemData[] = [
     {
-        title: "Visit Us",
-        subtitle: " Makeni, Lusaka, Zambia",
+        title: "Find the shop",
+        subtitle: "Makeni, Lusaka, Zambia",
         icon: <MapPin className="size-5 text-shop-dark-red transition-colors"/>,
     },
     {
-        title: "Call Us",
+        title: "Give us a call",
         subtitle: "+260 779 233 082",
         icon: <Phone className="size-5 text-shop-dark-red transition-colors"/>
     },
     {
-        title:"Working Hours",
-        subtitle:"Mon - Sat: 08:00am - 10:00pm",
+        title:"Opening hours",
+        subtitle:"Monday–Saturday, 8 am–10 pm",
         icon: <Clock className="size-5 text-shop-dark-red transition-colors"/>
     },
     {
-        title:"Email Us",
+        title:"Email",
         subtitle:"aboabbasshop@gmail.com",
         icon: <Mail className="size-5 text-shop-dark-red transition-colors"/>
     },

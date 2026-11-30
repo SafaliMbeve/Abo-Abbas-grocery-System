@@ -21,6 +21,13 @@ export const reviewType = defineType({
       validation: (rule) => rule.required().max(80),
     }),
     defineField({
+      name: "clerkUserId",
+      title: "Reviewer account ID",
+      type: "string",
+      readOnly: true,
+      hidden: true,
+    }),
+    defineField({
       name: "rating",
       title: "Rating",
       type: "number",
@@ -37,6 +44,8 @@ export const reviewType = defineType({
       name: "status",
       title: "Moderation status",
       type: "string",
+      description:
+        "Customer-submitted reviews are published immediately. Set a review to rejected to remove it from the storefront.",
       options: {
         list: [
           { title: "Pending", value: "pending" },
@@ -68,14 +77,15 @@ export const reviewType = defineType({
     select: {
       title: "customerName",
       subtitle: "comment",
+      productName: "product.name",
       rating: "rating",
       status: "status",
       isSample: "isSample",
     },
-    prepare({ title, subtitle, rating, status, isSample }) {
+    prepare({ title, subtitle, productName, rating, status, isSample }) {
       return {
         title: `${title ?? "Review"}${isSample ? " · DEMO ONLY" : ""}`,
-        subtitle: `${rating ?? "?"}/5 · ${status ?? "pending"} · ${
+        subtitle: `${productName ?? "Unknown product"} · ${rating ?? "?"}/5 · ${status ?? "pending"} · ${
           subtitle ?? ""
         }`,
       };

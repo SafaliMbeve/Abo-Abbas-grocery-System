@@ -1,4 +1,5 @@
 import { sanityFetch } from "../lib/live";
+import { client } from "../lib/client";
 import { Brand, Category, Product } from "@/sanity.types";
 import {
   ALL_BLOGS_QUERY,
@@ -67,6 +68,9 @@ export type DiscountProduct = Omit<Product, "categories"> & {
 };
 
 const BRAND_BY_ID_QUERY = defineQuery(`*[_type == "brand" && _id == $id][0]`);
+const STOREFRONT_REVISION_QUERY = defineQuery(
+  `*[_type in ["product", "category", "brand", "blog", "blogCategory", "author"]] | order(_updatedAt desc)[0]._updatedAt`,
+);
 
 const getCategories = async (quantity?: number): Promise<CategoryWithProductCount[]> => {
   try {
@@ -86,6 +90,11 @@ const getCategories = async (quantity?: number): Promise<CategoryWithProductCoun
   }
 };
 
+const getStorefrontRevision = async (): Promise<string> => {
+  const { data } = await sanityFetch({ query: STOREFRONT_REVISION_QUERY });
+  return typeof data === "string" ? data : "initial";
+};
+
 const getAllBrands = async (): Promise<Brand[]> => {
   try {
     const { data } = await sanityFetch({ query: BRANDS_QUERY });
@@ -97,18 +106,15 @@ const getAllBrands = async (): Promise<Brand[]> => {
 };
 
 const getLatestBlogs = async (): Promise<LatestBlogEntry[]> => {
-  try {
-    const { data } = await sanityFetch({ query: LATEST_BLOG_QUERY });
-    return (data ?? []) as LatestBlogEntry[];
-  } catch (error) {
-    console.log("Error fetching the latest blogs", error);
-    return [];
-  }
+  return client
+    .withConfig({ useCdn: false, perspective: "published", stega: false })
+    .fetch<LatestBlogEntry[]>(LATEST_BLOG_QUERY, {}, { cache: "no-store" });
 };
 
 const getAllBlogs = async (): Promise<BlogListEntry[]> => {
-  const { data } = await sanityFetch({ query: ALL_BLOGS_QUERY });
-  return (data ?? []) as BlogListEntry[];
+  return client
+    .withConfig({ useCdn: false, perspective: "published", stega: false })
+    .fetch<BlogListEntry[]>(ALL_BLOGS_QUERY, {}, { cache: "no-store" });
 };
 
 const getBlogBySlug = async (slug: string): Promise<BlogArticle | null> => {
@@ -122,11 +128,13 @@ const getBlogBySlug = async (slug: string): Promise<BlogArticle | null> => {
 const getApprovedProductReviews = async (
   productId: string,
 ): Promise<ProductReview[]> => {
-  const { data } = await sanityFetch({
-    query: PRODUCT_REVIEWS_QUERY,
-    params: { productId },
-  });
-  return (data ?? []) as ProductReview[];
+  return client
+    .withConfig({ useCdn: false, perspective: "published", stega: false })
+    .fetch<ProductReview[]>(
+      PRODUCT_REVIEWS_QUERY,
+      { productId },
+      { cache: "no-store" },
+    );
 };
 
 const getDiscountProducts = async (): Promise<DiscountProduct[]> => {
@@ -188,6 +196,7 @@ const getBrandById = async (id: string): Promise<Brand | null> => {
 
 export {
   getCategories,
+  getStorefrontRevision,
   getAllBrands,
   getLatestBlogs,
   getAllBlogs,

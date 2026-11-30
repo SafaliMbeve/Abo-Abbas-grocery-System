@@ -11,12 +11,12 @@ export default function TermsPage() {
   return (
     <StoreInfoPage
       title="Terms and Conditions"
-      intro="These terms explain the basics of using the Abo Abbas online shop and placing an order. Please review them before checkout."
+      intro="A few things to know before you shop and place an order with us."
     >
       <div className="mb-6 rounded-xl border border-shop-orange/20 bg-shop-orange/5 p-4 text-sm leading-6 text-shop_light_text">
-        This is a general store policy draft, not legal advice. The store owner
-        should review it for compliance with applicable Zambian consumer and
-        e-commerce requirements before relying on it as a final legal document.
+        This is a draft store policy, not legal advice. The store owner should
+        review it against Zambian consumer and e-commerce requirements before
+        publishing it as final.
       </div>
       <InfoSection title="Using the shop">
         <p>
@@ -33,9 +33,9 @@ export default function TermsPage() {
           with an order, we will contact you using the details provided.
         </p>
         <p>
-          Prices are displayed in Zambian kwacha (ZMW). This mobile-money
-          checkout currently accepts whole-kwacha order totals; the checkout
-          page will indicate if your total needs adjustment.
+          Prices are shown in Zambian kwacha (ZMW). Mobile-money checkout
+          currently accepts whole-kwacha totals; checkout will let you know if
+          you need to adjust your cart.
         </p>
       </InfoSection>
       <InfoSection title="Orders and payment">
@@ -54,10 +54,9 @@ export default function TermsPage() {
       </InfoSection>
       <InfoSection title="Delivery, changes, and order issues">
         <p>
-          Provide a complete delivery address and a reachable phone number.
-          Delivery availability, any applicable charges, and timing should be
-          confirmed with the store before ordering; they are not guaranteed by
-          this page.
+          Choose a delivery address or pin your location on the map, and provide
+          a phone number we can reach you on. Please confirm delivery
+          availability, any fee, and timing with the shop before paying.
         </p>
         <p>
           For a change, cancellation, missing item, or concern about the
